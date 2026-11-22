@@ -157,9 +157,16 @@ const getClickedCell = function (cellsPos, pixelSize) {
     return { row: 0, col: 0 };
 };
 
+const flagCell = function (board, cell) {
+    const { row, col } = cell;
+    board[row][col].isFlaged =
+        !board[row][col].isFlaged && !board[row][col].isUncover;
+};
+
 module.exports = {
     createBoard,
     drawBoard,
     getClickedCell,
+    flagCell,
     uncoverCells,
 };

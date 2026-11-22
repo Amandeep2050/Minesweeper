@@ -49,6 +49,12 @@ const setup = function () {
 };
 
 const update = function (world) {
+    if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_RIGHT)) {
+        const clickedCell = b.getClickedCell(world.cellPos, world.pixelSize);
+
+        b.flagCell(world.board, clickedCell);
+    }
+
     if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
         const clickedCell = b.getClickedCell(world.cellPos, world.pixelSize);
 
