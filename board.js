@@ -1,4 +1,5 @@
 const r = require("raylib");
+const g = require("./geometry");
 
 const randomBetween = function (lower, upper) {
     return Math.floor(lower + Math.random() * (upper - lower));
@@ -76,7 +77,15 @@ const createBoard = function (size, noOfMines) {
     return board;
 };
 
-const drawCell = function (x, y, cell, pixelSize) {
+const getText = function (cell) {
+    if (cell.isMine) {
+        return "O`*";
+    }
+
+    return cell.noOfMinesNear === 0 ? "" : cell.noOfMinesNear;
+};
+
+const drawCell = function ({ x, y }, cell, pixelSize) {
     r.DrawRectangle(x, y, pixelSize, pixelSize, r.GREEN);
 
     if (cell.isUncover) {
@@ -100,18 +109,57 @@ const drawCell = function (x, y, cell, pixelSize) {
     r.DrawRectangleLines(x, y, pixelSize, pixelSize, r.BLACK);
 };
 
-const drawBoard = function (x, y, board, pixelSize) {
-    console.log(x, y, pixelSize);
+const drawBoard = function (cellPositions, board, pixelSize) {
     for (let i = 0; i < board.length; i++) {
-        const currX = x + i * pixelSize;
         for (let j = 0; j < board[i].length; j++) {
-            const currY = y + j * pixelSize;
-            drawCell(currX, currY, board[i][j], pixelSize);
+            drawCell(cellPositions[i][j], board[i][j], pixelSize);
         }
     }
+};
+
+const uncoverNeigbours = function (board, row, col) {
+    if (board[row][col].noOfMinesNear === 0 && board[row][col].isUncover) {
+        const negibours = getNeigbours(board, row, col);
+
+        for (const { row, col } of negibours) {
+            if (board[row][col].isUncover === false) {
+                board[row][col].isUncover = true;
+                uncoverCells(board, { row, col });
+            }
+        }
+    }
+};
+
+const gameOver = function () {
+    console.log("Game Over: Coming soon");
+};
+
+const uncoverCells = function (board, { row, col }) {
+    board[row][col].isUncover = !board[row][col].isFlaged;
+
+    if (board[row][col].isMine) gameOver();
+
+    uncoverNeigbours(board, row, col);
+
+    return board;
+};
+
+const getClickedCell = function (cellsPos, pixelSize) {
+    const mousePos = r.GetMousePosition();
+
+    for (let i = 0; i < cellsPos.length; i++) {
+        for (let j = 0; j < cellsPos[i].length; j++) {
+            if (g.isPointInBounds(cellsPos[i][j], pixelSize, mousePos)) {
+                return { row: i, col: j };
+            }
+        }
+    }
+    return { row: 0, col: 0 };
 };
 
 module.exports = {
     createBoard,
     drawBoard,
+    getClickedCell,
+    uncoverCells,
 };
