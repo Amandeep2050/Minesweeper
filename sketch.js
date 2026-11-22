@@ -1,4 +1,5 @@
 const r = require("raylib");
+const b = require("./board");
 
 const running = function () {
     return !r.WindowShouldClose();
@@ -16,6 +17,8 @@ const setup = function () {
     const noOfMines = 10;
     const board = b.createBoard(boardSize, noOfMines);
 
+    const pixelSize = (screen.WIDTH - 100) / boardSize;
+
     console.log(board);
 
     r.SetTraceLogLevel(r.LOG_NONE);
@@ -25,6 +28,7 @@ const setup = function () {
     return {
         screen,
         board,
+        pixelSize,
     };
 };
 
@@ -36,7 +40,7 @@ const draw = function (world) {
     r.BeginDrawing();
     r.ClearBackground(r.WHITE);
 
-    r.DrawRectangle(10, 10, 100, 100, r.RED);
+    b.drawBoard(50, 50, world.board, world.pixelSize);
 
     r.EndDrawing();
 };
