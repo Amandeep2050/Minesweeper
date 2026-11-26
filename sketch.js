@@ -1,5 +1,11 @@
 const r = require("raylib");
-const b = require("./board");
+const {
+    createBoard,
+    getClickedCell,
+    flagCell,
+    uncoverCells,
+    drawBoard,
+} = require("./board");
 
 const running = function () {
     return !r.WindowShouldClose();
@@ -29,12 +35,15 @@ const setup = function () {
         FPS: 60,
     };
 
-    const boardSize = 10;
-    const noOfMines = 10;
-    const board = b.createBoard(boardSize, noOfMines);
+    const boardConfig = {
+        boardSize: 4,
+        noOfMines: 2,
+    };
 
-    const pixelSize = (screen.WIDTH - 100) / boardSize;
-    const cellPos = getCellPos(50, 50, pixelSize, boardSize);
+    const board = createBoard(boardConfig.boardSize, boardConfig.noOfMines);
+
+    const pixelSize = (screen.WIDTH - 100) / boardConfig.boardSize;
+    const cellPos = getCellPos(50, 50, pixelSize, boardConfig.boardSize);
 
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(screen.WIDTH, screen.HEIGHT, screen.TITLE);
@@ -50,15 +59,15 @@ const setup = function () {
 
 const update = function (world) {
     if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_RIGHT)) {
-        const clickedCell = b.getClickedCell(world.cellPos, world.pixelSize);
+        const clickedCell = getClickedCell(world.cellPos, world.pixelSize);
 
-        b.flagCell(world.board, clickedCell);
+        flagCell(world.board, clickedCell);
     }
 
     if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
-        const clickedCell = b.getClickedCell(world.cellPos, world.pixelSize);
+        const clickedCell = getClickedCell(world.cellPos, world.pixelSize);
 
-        b.uncoverCells(world.board, clickedCell);
+        uncoverCells(world.board, clickedCell);
     }
 };
 
@@ -66,7 +75,7 @@ const draw = function (world) {
     r.BeginDrawing();
     r.ClearBackground(r.WHITE);
 
-    b.drawBoard(world.cellPos, world.board, world.pixelSize);
+    drawBoard(world.cellPos, world.board, world.pixelSize);
 
     r.EndDrawing();
 };

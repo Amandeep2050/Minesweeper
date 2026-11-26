@@ -1,5 +1,5 @@
 const r = require("raylib");
-const g = require("./geometry");
+const { isPointInBounds } = require("./geometry");
 
 const randomBetween = function (lower, upper) {
     return Math.floor(lower + Math.random() * (upper - lower));
@@ -38,12 +38,12 @@ const addMines = function (board, mines) {
     }
 };
 
-const getMines = function (size, noOfMines) {
+const getMines = function (gridSize, noOfMines) {
     const mines = [];
 
     for (let i = 0; i < noOfMines; i++) {
-        const row = randomBetween(0, size);
-        const col = randomBetween(0, size);
+        const row = randomBetween(0, gridSize);
+        const col = randomBetween(0, gridSize);
 
         mines.push({ row, col });
     }
@@ -96,14 +96,20 @@ const drawCell = function ({ x, y }, cell, pixelSize) {
             `${text}`,
             x + pixelSize / 3,
             y + pixelSize / 3,
-            20,
+            pixelSize / 2,
             r.BLACK,
         );
     }
 
     if (cell.isFlaged) {
         r.DrawRectangle(x, y, pixelSize, pixelSize, r.RED);
-        r.DrawText("|>", x + pixelSize / 3, y + pixelSize / 3, 20, r.BLACK);
+        r.DrawText(
+            "|>",
+            x + pixelSize / 3,
+            y + pixelSize / 3,
+            pixelSize / 2,
+            r.BLACK,
+        );
     }
 
     r.DrawRectangleLines(x, y, pixelSize, pixelSize, r.BLACK);
@@ -123,7 +129,6 @@ const uncoverNeigbours = function (board, row, col) {
 
         for (const { row, col } of negibours) {
             if (board[row][col].isUncover === false) {
-                board[row][col].isUncover = true;
                 uncoverCells(board, { row, col });
             }
         }
@@ -137,7 +142,7 @@ const gameOver = function () {
 const uncoverCells = function (board, { row, col }) {
     board[row][col].isUncover = !board[row][col].isFlaged;
 
-    if (board[row][col].isMine) gameOver();
+    if (board[row][col].isMine && !board[row][col].isFlaged) gameOver();
 
     uncoverNeigbours(board, row, col);
 
@@ -149,7 +154,7 @@ const getClickedCell = function (cellsPos, pixelSize) {
 
     for (let i = 0; i < cellsPos.length; i++) {
         for (let j = 0; j < cellsPos[i].length; j++) {
-            if (g.isPointInBounds(cellsPos[i][j], pixelSize, mousePos)) {
+            if (isPointInBounds(cellsPos[i][j], pixelSize, mousePos)) {
                 return { row: i, col: j };
             }
         }
