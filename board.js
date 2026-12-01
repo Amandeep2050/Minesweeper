@@ -29,25 +29,23 @@ const updateNegibours = function (board, row, col) {
     }
 };
 
-const addMines = function (board, mines) {
-    for (const { row, col } of mines) {
-        board[row][col].isMine = true;
-        board[row][col].noOfMinesNear = -1;
+const addMines = function (board, noOfMines) {
+    let minesAdded = 0;
 
-        updateNegibours(board, row, col);
+    while (minesAdded < noOfMines) {
+        const row = randomBetween(0, board.length);
+        const col = randomBetween(0, board.length);
+
+        if (board[row][col].isMine === false) {
+            board[row][col].isMine = true;
+            board[row][col].noOfMinesNear = -1;
+
+            updateNegibours(board, row, col);
+            minesAdded += 1;
+        }
     }
-};
 
-const getMines = function (gridSize, noOfMines) {
-    const mines = [];
-
-    for (let i = 0; i < noOfMines; i++) {
-        const row = randomBetween(0, gridSize);
-        const col = randomBetween(0, gridSize);
-
-        mines.push({ row, col });
-    }
-    return mines;
+    return board;
 };
 
 const getEmptyBoard = function (size) {
@@ -71,8 +69,7 @@ const getEmptyBoard = function (size) {
 const createBoard = function (size, noOfMines) {
     let board = getEmptyBoard(size);
 
-    const mines = getMines(size, noOfMines);
-    addMines(board, mines);
+    addMines(board, noOfMines);
 
     return board;
 };
@@ -123,30 +120,32 @@ const drawBoard = function (cellPositions, board, pixelSize) {
     }
 };
 
-const uncoverNeigbours = function (board, row, col) {
+const uncoverNeigbours = function (gameState, row, col) {
+    const { board } = gameState;
+
     if (board[row][col].noOfMinesNear === 0 && board[row][col].isUncover) {
         const negibours = getNeigbours(board, row, col);
 
         for (const { row, col } of negibours) {
             if (board[row][col].isUncover === false) {
-                uncoverCells(board, { row, col });
+                uncoverCells(gameState, { row, col });
             }
         }
     }
 };
 
-const gameOver = function () {
-    console.log("Game Over: Coming soon");
-};
+const uncoverCells = function (gameState, { row, col }) {
+    const { board } = gameState;
 
-const uncoverCells = function (board, { row, col }) {
     board[row][col].isUncover = !board[row][col].isFlaged;
 
-    if (board[row][col].isMine && !board[row][col].isFlaged) gameOver();
+    if (board[row][col].isMine && !board[row][col].isFlaged) {
+        gameState.isGameOver = true;
+    }
 
-    uncoverNeigbours(board, row, col);
+    uncoverNeigbours(gameState, row, col);
 
-    return board;
+    return gameState;
 };
 
 const getClickedCell = function (cellsPos, pixelSize) {

@@ -36,11 +36,14 @@ const setup = function () {
     };
 
     const boardConfig = {
-        boardSize: 4,
-        noOfMines: 2,
+        boardSize: 10,
+        noOfMines: 10,
     };
 
-    const board = createBoard(boardConfig.boardSize, boardConfig.noOfMines);
+    const gameState = {
+        board: createBoard(boardConfig.boardSize, boardConfig.noOfMines),
+        isGameOver: false,
+    };
 
     const pixelSize = (screen.WIDTH - 100) / boardConfig.boardSize;
     const cellPos = getCellPos(50, 50, pixelSize, boardConfig.boardSize);
@@ -51,23 +54,27 @@ const setup = function () {
 
     return {
         screen,
-        board,
+        gameState,
         pixelSize,
         cellPos,
     };
 };
 
 const update = function (world) {
+    if (world.gameState.isGameOver) {
+        return;
+    }
+
     if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_RIGHT)) {
         const clickedCell = getClickedCell(world.cellPos, world.pixelSize);
 
-        flagCell(world.board, clickedCell);
+        flagCell(world.gameState.board, clickedCell);
     }
 
     if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
         const clickedCell = getClickedCell(world.cellPos, world.pixelSize);
 
-        uncoverCells(world.board, clickedCell);
+        uncoverCells(world.gameState, clickedCell);
     }
 };
 
@@ -75,7 +82,11 @@ const draw = function (world) {
     r.BeginDrawing();
     r.ClearBackground(r.WHITE);
 
-    drawBoard(world.cellPos, world.board, world.pixelSize);
+    drawBoard(world.cellPos, world.gameState.board, world.pixelSize);
+
+    if (world.gameState.isGameOver) {
+        r.DrawText("Game Over", 5, 5, 20, r.RED);
+    }
 
     r.EndDrawing();
 };
